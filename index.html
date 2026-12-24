@@ -33,7 +33,7 @@ main{padding-bottom:100px!important}progress{width:100%;height:8px;accent-color:
 .cal button.g1{background:color-mix(in srgb,#f5b301 30%,var(--card));border-color:#f5b301}.cal button.g2{background:color-mix(in srgb,#9b5de5 30%,var(--card));border-color:#9b5de5}.medal.g1{color:#b7791f}.medal.g2{color:#8a4fd8}
 .wl{font-size:13px;margin:6px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 #cover{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
-#note{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:12px}#note .card{max-width:640px;margin:0 auto}.nl{margin:6px 0;line-height:1.55}.nl.hit{background:color-mix(in srgb,#f5b301 38%,var(--card));border-radius:6px;padding:6px}.link{cursor:pointer}.nbtn{width:100%;margin-top:8px}#note select{width:100%;margin:8px 0}
+#note details{border-top:1px solid var(--line);padding:8px 0}#note summary{cursor:pointer;line-height:1.5}#note .ans{color:var(--ok);font-weight:600}#note .law{border-left:3px solid var(--acc);padding-left:8px}#note{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:12px}#note .card{max-width:640px;margin:0 auto}.nl{margin:6px 0;line-height:1.55}.nl.hit{background:color-mix(in srgb,#f5b301 38%,var(--card));border-radius:6px;padding:6px}.link{cursor:pointer}.nbtn{width:100%;margin-top:8px}#note select{width:100%;margin:8px 0}
 </style></head><body><main>
 <h1>손해평가사 1차 · 30일 합격 코치</h1>
 <div class="mut">합격선: 과목마다 40점 이상, 평균 60점 이상</div>
@@ -136,7 +136,7 @@ function bindBackup(){const m=t=>$('#bm').textContent=t;
   bi:()=>{try{const x=JSON.parse($('#bk').value);if(!x.r||!x.did)throw 0;Object.assign(st,x);save();m('복원했습니다.')}catch(e){m('백업 글자가 아니거나 일부가 빠졌습니다.')}}})}
 // ---- 요약노트 (본인 계정·기기에만 저장, 페이지에는 들어 있지 않음) ----
 let NOTES=null,IDF=null;
-function setNotes(x){if(!x||!x.note)return;NOTES=x.sec;IDF=null;try{localStorage.setItem('sh30n',JSON.stringify(x))}catch(e){}}
+function setNotes(x){if(!x||!x.note)return;NOTES=x.sec;IDF=null;QMAP=null;try{localStorage.setItem('sh30n',JSON.stringify(x))}catch(e){}}
 try{setNotes(JSON.parse(localStorage.getItem('sh30n')))}catch(e){}
 const grams=t=>{const out=new Set();for(const w of String(t).match(/[가-힣]+|[A-Za-z]+|\d+/g)||[]){if(!/[가-힣]/.test(w)){out.add(w);continue}for(let i=0;i<w.length-1;i++)out.add(w.slice(i,i+2))}return out};
 function ranked(sub,q,topic){
@@ -145,6 +145,16 @@ function ranked(sub,q,topic){
  return IDF.rows.filter(r=>!NOTES[r.j].s||NOTES[r.j].s==sub).map(r=>{let v=0;for(const x of Q)if(r.g.has(x))v+=w(x);v/=Math.sqrt(30+r.len);let h=0;for(const x of T)if(r.h.has(x))h++;return{j:r.j,k:r.k,v:v*(1+0.25*h)*(NOTES[r.j].t[r.k][0]=='['?0.4:1)}}).sort((a,b)=>b.v-a.v)}
 function importNotes(file,done){const f=new FileReader();f.onload=async()=>{let x;try{x=JSON.parse(f.result);if(!x.note||!x.sec.length)throw 0}catch(e){return done('요약노트 파일이 아닙니다. "손해평가사 요약노트.json"을 고르세요.')}
   setNotes(x);if(cloud){try{await cloud.doc('notes-1').set({j:JSON.stringify(x)});done('계정에 저장했습니다.')}catch(e){done('이 기기에만 저장했습니다. 계정 저장은 실패했습니다.')}}else done('이 기기에 저장했습니다.')};f.readAsText(file)}
+// 요약 단원에 기출 지문 붙이기: 노트에 적힌 번호 + 같은 소주제의 나머지 문항
+let QMAP=null;
+function qmap(){if(QMAP)return QMAP;const byId={},vote={},listed=new Set(),more={};D.q.forEach(x=>byId[x.id]=x);
+ NOTES.forEach((c,j)=>c.t.forEach(t=>{const m=t.match(/^\[([^\]]+)\]/),x=m&&byId[m[1]];if(!x)return;listed.add(x.id);const v=vote[x.t]=vote[x.t]||{};v[j]=(v[j]||0)+1}));
+ D.q.forEach(x=>{if(listed.has(x.id)||!vote[x.t])return;const j=Object.entries(vote[x.t]).sort((a,b)=>b[1]-a[1])[0][0];(more[j]=more[j]||[]).push(x)});
+ return QMAP={byId,more}}
+const qBox=(x,head,hit)=>`<details class="nq ${hit?'hit':''}"><summary>${esc(head)}</summary><p class="nl">${esc(x.q)}</p>${x.o.map((o,i)=>`<p class="nl ${x.a.includes(i+1)?'ans':''}">${C[i]} ${esc(o)}${x.a.includes(i+1)?' ✔ 정답':''}</p>`).join('')}${x.m?`<p class="mut">${esc(x.m)}</p>`:''}${x.c?`<p class="mut">현행 주의: ${esc(x.c)}</p>`:''}${explain(x)}</details>`;
+function noteLine(t,hit){const m=t.match(/^\[([^\]]+)\]/),x=m&&qmap().byId[m[1]];
+ return x?qBox(x,`[${x.x}-${x.n}] ${x.q}`,hit):`<p class="nl ${t.startsWith('[조문]')?'law ':''}${hit?'hit':''}">${esc(t)}</p>`}
+function moreQ(j){const l=qmap().more[j]||[];return l.length?`<h4>같은 주제의 다른 기출 (${l.length}문항)</h4>`+l.map(x=>qBox(x,`[${x.x}-${x.n}] ${x.q}`)).join(''):''}
 function closeNote(){const e=$('#note');if(e)e.remove()}
 function showNote(ctx,pick){
  closeNote();const m=document.createElement('div');m.id='note';document.body.appendChild(m);
@@ -155,7 +165,7 @@ function showNote(ctx,pick){
   m.innerHTML=`<div class="card"><div class="row"><button class="pri" data-a="nx">← 문제로 돌아가기</button></div>
    ${top.length>1?`<p class="mut">가장 비슷한 문장 (자동 검색이라 다를 수 있습니다)</p>${top.map((r,n)=>`<button class="opt ${sel&&r.j==sel.j&&r.k==sel.k?'pk':''}" data-a="nr" data-v="${n}">${esc(NOTES[r.j].t[r.k].slice(0,60))}</button>`).join('')}`:''}
    <select id="ns"><option value="">목차에서 고르기…</option>${NOTES.map((c,j)=>`<option value="${j}">${esc((SN[c.s]?SN[c.s]+' · ':'')+c.h)}</option>`).join('')}</select>
-   ${sec?`<h3>${esc(sec.h)}</h3>${sec.t.map((t,k)=>`<p class="nl ${k==sel.k?'hit':''}">${esc(t)}</p>`).join('')}`:'<p class="mut">비슷한 문장을 찾지 못했습니다. 목차에서 골라 주세요.</p>'}</div>`;
+   ${sec?`<h3>${esc(sec.h)}</h3>${sec.t.map((t,k)=>noteLine(t,k==sel.k)).join('')}${moreQ(sel.j)}`:'<p class="mut">비슷한 문장을 찾지 못했습니다. 목차에서 골라 주세요.</p>'}</div>`;
   $('#ns').onchange=e=>{if(e.target.value!=='')showNote(ctx,{j:+e.target.value,k:-1})};
   m.querySelectorAll('[data-a=nr]').forEach(b=>b.onclick=()=>showNote(ctx,top[+b.dataset.v]));
   const h=m.querySelector('.hit');if(h)h.scrollIntoView({block:'center'})}
