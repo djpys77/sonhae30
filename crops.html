@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5f99"><title>원예작물 그림 암기</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2530;--mut:#66707c;--line:#dde2e8;--acc:#1f5f99;--ok:#1d7a46;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#12161b;--card:#1b2129;--ink:#e8ecf1;--mut:#9aa5b1;--line:#2d353f;--acc:#6cb0ec;--ok:#5fce8f;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:env(safe-area-inset-top) 12px 40px;word-break:keep-all}
+main{max-width:720px;margin:auto}h1{font-size:1.25rem;margin:12px 0 4px}h2{font-size:1.15rem;margin:22px 0 6px;border-left:6px solid var(--c,var(--acc));padding-left:8px}h3{font-size:1rem;margin:14px 0 6px}
+a{color:var(--acc)}.mut{color:var(--mut);font-size:.84rem}
+nav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;padding:8px 0;z-index:2}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 8px;cursor:pointer}nav button{flex:1}button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.memo{background:var(--card);border:2px solid var(--c,var(--acc));border-radius:12px;padding:8px 12px;margin:6px 0}.memo b{color:var(--c,var(--acc))}.memo .big{font-size:1.2rem;font-weight:800;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cr{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;overflow:hidden;text-align:center;padding:0}
+.ph{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:rgba(127,127,127,.1)}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cr .nm{display:block;padding:4px 2px;font-weight:700;font-size:.92rem}.hide .nm{visibility:hidden}.hide .cr.open .nm{visibility:visible}
+.svgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.svgs figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:.9rem}th,td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.quiz .ph{max-width:240px;margin:auto;border-radius:10px;overflow:hidden}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opts.one{grid-template-columns:1fr}.opts.one button{text-align:left}button.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}button.no{border:2px solid var(--bad);color:var(--bad)}
+</style></head><body><main>
+<p><a href="./">← 학습 앱으로</a></p><h1>🌱 원예작물 분류 그림 암기</h1>
+<p class="mut">사진은 위키백과(영어판)에서 불러옵니다. 처음 한 번은 인터넷이 필요합니다. 사진을 누르면 출처를 볼 수 있습니다. 식물 전체나 꽃이 나오는 사진도 있으니 <b>이름과 분류를 기준</b>으로 외우세요. 사진이 안 나오면 그림 문자가 대신 보입니다.</p>
+<nav></nav><div id="v"></div></main>
+<script>
+const Q=[{"x": "2회", "n": 51, "q": "추파 일년초에 속하는 화훼작물은?", "o": ["팬지", "맨드라미", "샐비어", "칸나"], "a": [1], "why": "가을에 뿌리는 일년초는 팬지입니다. 맨드라미·샐비어는 봄뿌림, 칸나는 구근입니다."}, {"x": "2회", "n": 68, "q": "채소작물 중 조미채소류가 아닌 것은?", "o": ["마늘", "고추", "생강", "배추"], "a": [4], "why": "배추는 잎채소(엽채류)이며 조미채소가 아닙니다."}, {"x": "3회", "n": 51, "q": "과수 분류 시 인과류에 속하는 것은?", "o": ["자두", "포도", "감귤", "사과"], "a": [4], "why": "사과는 인과류입니다. 자두는 핵과류, 포도는 장과류, 감귤은 준인과류입니다."}, {"x": "4회", "n": 51, "q": "과실의 구조적 특징에 따른 분류로 옳은 것은?", "o": ["인과류 - 사과, 배", "핵과류 - 밤, 호두", "장과류 - 복숭아, 자두", "각과류 - 포도, 참다래"], "a": [1], "why": "밤·호두는 각과류, 복숭아·자두는 핵과류, 포도·참다래는 장과류입니다."}, {"x": "5회", "n": 51, "q": "과실의 구조적 특징에 따른 분류로 옳은 것은?", "o": ["인과류 - 사과, 자두", "핵과류 - 복숭아, 매실", "장과류 - 포도, 체리", "각과류 - 밤, 키위"], "a": [2], "why": "자두와 체리는 핵과류, 키위는 장과류입니다."}, {"x": "5회", "n": 68, "q": "식용부위에 따른 분류에서 엽경채류가 아닌 것은?", "o": ["시금치", "미나리", "마늘", "오이"], "a": [4], "why": "오이는 과채류입니다."}, {"x": "6회", "n": 51, "q": "인과류에 해당하는 것은?", "o": ["과피가 밀착ㆍ건조하여 껍질이 딱딱해진 과실", "성숙하면서 씨방벽 전체가 다육질로 되는 과즙이 많은 과실", "과육의 내부에 단단한 핵을 형성하여 이 속에 종자가 있는 과실", "꽃받기의 피층이 발달하여 과육 부위가 되고 씨방은 과실 안쪽에 위치하여 과심 부위가 되는 과실"], "a": [4], "why": "꽃받기가 발달해 과육이 되는 것이 인과류(사과·배)입니다."}, {"x": "6회", "n": 70, "q": "백합과에 속하는 다년생 작물로 순을 이용하는 채소는?", "o": ["셀러리", "아스파라거스", "브로콜리", "시금치"], "a": [2], "why": "백합과의 다년생 채소로 순을 먹는 것은 아스파라거스입니다."}, {"x": "7회", "n": 51, "q": "채소의 식용부위에 따른 분류 중 화채류에 속하는 것은?", "o": ["양배추", "브로콜리", "우엉", "고추"], "a": [2], "why": "꽃을 먹는 화채류는 브로콜리입니다."}, {"x": "10회", "n": 67, "q": "식용부위에 따른 분류에서 화채류끼리 짝지어진 것은?", "o": ["양배추, 시금치", "죽순, 아스파라거스", "토마토, 파프리카", "브로콜리, 콜리플라워"], "a": [4], "why": "브로콜리·콜리플라워는 꽃을 먹는 화채류입니다."}, {"x": "10회", "n": 72, "q": "관목성 화목류끼리 짝지어진 것은?", "o": ["철쭉, 목련, 산수유", "라일락, 배롱나무, 이팝나무", "장미, 동백나무, 노각나무", "진달래, 무궁화, 개나리"], "a": [4], "why": "진달래·무궁화·개나리는 관목입니다. 목련·산수유·이팝나무·노각나무는 교목성입니다."}, {"x": "11회", "n": 68, "q": "생리적 성숙 시 수확하는 채소류가 아닌 것은?", "o": ["토마토", "브로콜리", "수박", "딸기"], "a": [2], "why": "브로콜리는 어린 꽃봉오리를 먹으므로 생리적 성숙 전에 수확합니다."}];
+// [이름, 영어판 위키백과 문서, 대체 그림]
+const G=[
+{t:'채소',c:'#2e8b57',memo:['근 · 엽 · 경 · 화 · 과','뿌리 → 잎 → 줄기 → 꽃 → 열매: 식물을 아래에서 위로 훑습니다.'],sub:[
+ ['직근 (곧은 뿌리)','무·당·우','무(Daikon), 당근, 우엉',[['무','Daikon','⚪'],['당근','Carrot','🥕'],['우엉','Arctium lappa','🌿']]],
+ ['괴근 (덩이뿌리)','고·마','뿌리가 덩어리: 고구마, 마',[['고구마','Sweet potato','🍠'],['마','Dioscorea polystachya','🌿']]],
+ ['괴경 (덩이줄기)','감·토','감자는 뿌리가 아니라 줄기! 감자, 토란',[['감자','Potato','🥔'],['토란','Taro','🌿']]],
+ ['근경 (뿌리줄기)','연','연근',[['연근','Lotus root','🪷']]],
+ ['엽채 · 결구 (속이 참)','배·양·상','배추, 양배추, 양상추',[['배추','Napa cabbage','🥬'],['양배추','Cabbage','🥬'],['양상추','Iceberg lettuce','🥗']]],
+ ['엽채 · 비결구','상·시·깻·미','상추, 시금치, 깻잎, 미나리',[['상추','Lettuce','🥬'],['시금치','Spinach','🥬'],['깻잎','Perilla','🌿'],['미나리','Oenanthe javanica','🌿']]],
+ ['경채 · 인경 (비늘줄기)','양·마·파','양파, 마늘, 파',[['양파','Onion','🧅'],['마늘','Garlic','🧄'],['파','Allium fistulosum','🌿']]],
+ ['경채 · 줄기','아·셀·죽·두','아스파라거스, 셀러리, 죽순, 두릅',[['아스파라거스','Asparagus','🌿'],['셀러리','Celery','🌿'],['죽순','Bamboo shoot','🎍'],['두릅','Aralia elata','🌿']]],
+ ['화채 (꽃)','브·콜','브로콜리, 콜리플라워',[['브로콜리','Broccoli','🥦'],['콜리플라워','Cauliflower','🥦']]],
+ ['과채 · 가지과','토·고·가','토마토, 고추, 가지',[['토마토','Tomato','🍅'],['고추','Chili pepper','🌶️'],['가지','Eggplant','🍆']]],
+ ['과채 · 박과','오·호·수·참','오이, 호박, 수박, 참외',[['오이','Cucumber','🥒'],['호박','Cucurbita','🎃'],['수박','Watermelon','🍉'],['참외','Korean melon','🍈']]],
+ ['과채 · 콩과','완·강','완두, 강낭콩',[['완두','Pea','🫛'],['강낭콩','Phaseolus vulgaris','🫘']]]]},
+{t:'조미채소',c:'#c0392b',memo:['고 · 마 · 양 · 파 · 생','고추·마늘·양파·파·생강. 배추는 조미채소가 아닙니다(2회-68).'],sub:[
+ ['조미채소','고·마·양·파·생','양념으로 쓰는 채소',[['고추','Chili pepper','🌶️'],['마늘','Garlic','🧄'],['양파','Onion','🧅'],['파','Allium fistulosum','🌿'],['생강','Ginger','🫚']]]]},
+{t:'과수',c:'#d35400',memo:['인 · 준 · 핵 · 장 · 각','위과는 사과·배·딸기·무화과, 진과(씨방만 발달)는 복숭아·포도·자두·감입니다.'],sub:[
+ ['인과류 (위과)','사·배·비·모','꽃받기가 자라 과육이 됨',[['사과','Apple','🍎'],['배','Pyrus pyrifolia','🍐'],['비파','Loquat','🟠'],['모과','Pseudocydonia','🟡']]],
+ ['준인과류','감·감','감, 감귤 (씨방이 자란 진과)',[['감','Persimmon','🟠'],['감귤','Mandarin orange','🍊']]],
+ ['핵과류','복·자·매·살·체','단단한 핵(씨) 1개',[['복숭아','Peach','🍑'],['자두','Plum','🟣'],['매실','Prunus mume','🟢'],['살구','Apricot','🟠'],['체리','Cherry','🍒']]],
+ ['장과류','포·베·(참다래)','즙 많은 과육',[['포도','Grape','🍇'],['블루베리','Blueberry','🫐'],['참다래(키위)','Kiwifruit','🥝']]],
+ ['각과(견과)류','밤·호·개·잣','딱딱한 껍질. 잣은 겉씨식물',[['밤','Chestnut','🌰'],['호두','Walnut','🌰'],['개암','Hazelnut','🌰'],['잣','Pine nut','🌲']]]]},
+{t:'화훼',c:'#8e44ad',memo:['봄 씨앗 “해 · 코 · 봉”, 가을 씨앗 “팬 · 페”','춘파: 해바라기·코스모스·봉선화 / 추파: 팬지·페튜니아. 맨드라미·샐비어도 봄뿌림(2회-51 해설).'],sub:[
+ ['춘파 1년초 (봄에 뿌림)','해·코·봉','맨드라미·샐비어 포함',[['해바라기','Common sunflower','🌻'],['코스모스','Cosmos bipinnatus','🌸'],['봉선화','Impatiens balsamina','🌺'],['맨드라미','Celosia','🌺'],['샐비어','Salvia splendens','🌺']]],
+ ['추파 1년초 (가을에 뿌림)','팬·페','',[['팬지','Pansy','🌼'],['페튜니아','Petunia','🌺']]],
+ ['여러해살이 (숙근)','국·난·카·옥','',[['국화','Chrysanthemum','🌼'],['난','Orchid','🌸'],['카네이션','Dianthus caryophyllus','🌹'],['옥잠화','Hosta plantaginea','🤍']]],
+ ['구근','튤·칸','튤립은 초본, 칸나는 뿌리줄기 번식',[['튤립','Tulip','🌷'],['칸나','Canna (plant)','🌺']]],
+ ['목본 (나무)','장·철·동·매','',[['장미','Rose','🌹'],['철쭉','Rhododendron schlippenbachii','🌸'],['동백','Camellia japonica','🌺'],['매화','Prunus mume','💮']]],
+ ['관목 화목 (키 작은 나무)','진·무·개','10회-72 정답',[['진달래','Rhododendron mucronulatum','🌸'],['무궁화','Hibiscus syriacus','🌺'],['개나리','Forsythia koreana','💛']]],
+ ['교목성 (관목이 아닌 보기)','목·산·이·노','10회-72 오답 보기',[['목련','Magnolia kobus','🤍'],['산수유','Cornus officinalis','💛'],['이팝나무','Chionanthus retusus','🤍'],['노각나무','Stewartia','🤍']]]]}];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const ph=(n,w,e)=>`<div class="ph" data-w="${esc(w)}" data-n="${esc(n)}">${e}</div>`;
+const cache={};
+function load(root){root.querySelectorAll('.ph[data-w]').forEach(async el=>{const w=el.dataset.w;
+ try{const j=await(cache[w]=cache[w]||fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(w.replace(/ /g,'_'))).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete cache[w];throw e}));
+  if(!j.thumbnail)return;const i=new Image();i.alt=el.dataset.n;i.onload=()=>{el.appendChild(i);el.dataset.ok=1;el.dataset.src=j.content_urls.desktop.page};i.src=j.thumbnail.source}catch(e){}})}
+const svgFruit=`<div class="svgs">
+<figure><svg viewBox="0 0 280 190" role="img" aria-label="진과: 복숭아 단면"><circle cx="100" cy="100" r="70" fill="#f6a56b" stroke="#c0552a" stroke-width="4"/><ellipse cx="100" cy="100" rx="22" ry="30" fill="#8a4b23"/><ellipse cx="100" cy="100" rx="8" ry="13" fill="#f3e2b3"/><path d="M122 90 L190 62" stroke="currentColor"/><text x="178" y="55">핵(속씨껍질)</text><path d="M150 128 L195 145" stroke="currentColor"/><text x="178" y="162">과육 = 씨방</text><text x="10" y="20" style="font-weight:700">진과: 씨방이 과육 (복숭아)</text></svg></figure>
+<figure><svg viewBox="0 0 280 190" role="img" aria-label="위과: 사과 단면"><path d="M100 48 C60 20 20 55 30 105 C40 165 80 182 100 165 C120 182 160 165 170 105 C180 55 140 20 100 48Z" fill="#fdf0c4" stroke="#c0392b" stroke-width="6"/><ellipse cx="100" cy="108" rx="34" ry="40" fill="#f1d67e" stroke="#9c7a1e" stroke-width="2"/><g fill="#5b3413"><ellipse cx="90" cy="102" rx="5" ry="10"/><ellipse cx="111" cy="102" rx="5" ry="10"/></g><path d="M134 95 L192 62" stroke="currentColor"/><text x="180" y="55">과심 = 씨방</text><path d="M150 135 L195 148" stroke="currentColor"/><text x="178" y="165">과육 = 꽃받기</text><text x="10" y="20" style="font-weight:700">위과: 꽃받기가 과육 (사과)</text></svg></figure></div>`;
+const svgPlant=`<div class="memo"><b>먹는 부위 지도</b><svg viewBox="0 0 300 250" role="img" aria-label="식물의 먹는 부위: 위에서부터 꽃 열매 잎 줄기 뿌리" style="max-width:360px;margin:auto"><path d="M110 60 V180" stroke="#2e8b57" stroke-width="7"/><circle cx="110" cy="42" r="20" fill="#f4d03f"/><circle cx="72" cy="85" r="16" fill="#e74c3c"/><ellipse cx="150" cy="120" rx="36" ry="17" fill="#27ae60"/><path d="M20 180 H280" stroke="#8a5a2b" stroke-width="3"/><path d="M95 180 L110 240 L125 180Z" fill="#e67e22"/><text x="180" y="40">화채: 브로콜리</text><text x="180" y="80">과채: 토마토·오이</text><text x="192" y="124">엽채: 배추</text><text x="160" y="164">경채: 아스파라거스</text><text x="160" y="215">근채: 무·당근</text></svg></div>`;
+function cards(hide){let h=`<div class="row"><button id="hn" class="${hide?'on':''}">${hide?'이름 가림 (사진을 누르면 보임)':'이름 가리고 외우기'}</button></div>`;
+ G.forEach(g=>{h+=`<section style="--c:${g.c}"><h2>${g.t}</h2><div class="memo"><span class="big">${g.memo[0]}</span>${g.memo[1]}</div>${g.t==='채소'?svgPlant:''}${g.t==='과수'?svgFruit:''}`;
+  g.sub.forEach(([n,k,d,l])=>{h+=`<h3>${n} <span style="color:${g.c}">“${k}”</span></h3>${d?`<div class="mut">${d}</div>`:''}<div class="grid">${l.map(([nm,w,e])=>`<div class="cr">${ph(nm,w,e)}<span class="nm">${nm}</span></div>`).join('')}</div>`});h+='</section>'});
+ $('#v').className=hide?'hide':'';$('#v').innerHTML=h;$('#hn').onclick=()=>{cards(!hide)};
+ $('#v').querySelectorAll('.cr').forEach(c=>c.onclick=()=>{if(hide&&!c.classList.contains('open'))return c.classList.add('open');const s=c.querySelector('.ph').dataset.src;if(s)open(s,'_blank')});load($('#v'))}
+// 가리고 맞히기: 분류 고르기. 틀린 작물은 더 자주 나온다.
+const ITEMS=[];G.forEach(g=>g.sub.forEach(([n,, ,l])=>l.forEach(([nm,w,e])=>ITEMS.push({g:g.t,cat:n,nm,w,e}))));
+let W={};try{W=JSON.parse(localStorage.getItem('sh30crop'))||{}}catch(e){}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let last,done=0,right=0;
+function quiz(){const pool=[];ITEMS.forEach(x=>{if(x===last)return;for(let i=0;i<1+3*(W[x.g+x.nm]||0);i++)pool.push(x)});const x=last=pool[Math.random()*pool.length|0];
+ const cats=g=>[...new Set(ITEMS.filter(y=>y.g===g).map(y=>y.cat))];
+ const also=new Set(ITEMS.filter(y=>y.g===x.g&&y.nm===x.nm).map(y=>y.cat));
+ let pick=cats(x.g);if(pick.length<2)pick=['조미채소','엽채 · 결구 (속이 참)','직근 (곧은 뿌리)','괴근 (덩이뿌리)','화채 (꽃)'];
+ const o=shuf([x.cat,...shuf(pick.filter(c=>!also.has(c))).slice(0,3)]);
+ $('#v').className='';$('#v').innerHTML=`<div class="quiz"><div class="mut">맞힘 ${right} / ${done} · 틀린 작물은 더 자주 나옵니다</div>${ph(x.nm,x.w,x.e)}<h2 style="text-align:center;border:0">${x.nm} <span class="mut">(${x.g})</span></h2><div class="opts">${o.map(c=>`<button data-c="${esc(c)}">${c}</button>`).join('')}</div><p id="m"></p></div>`;load($('#v'));
+ $('#v').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=b.dataset.c===x.cat,k=x.g+x.nm;done++;if(ok){right++;W[k]=Math.max(0,(W[k]||0)-1)}else W[k]=Math.min(3,(W[k]||0)+1);
+  try{localStorage.setItem('sh30crop',JSON.stringify(W))}catch(e){}
+  $('#v').querySelectorAll('.opts button').forEach(y=>{y.disabled=true;if(y.dataset.c===x.cat)y.classList.add('ok')});if(!ok)b.classList.add('no');
+  const s=G.find(g=>g.t===x.g).sub.find(s=>s[0]===x.cat);$('#m').innerHTML=`${ok?'✔ 맞았습니다.':'✘ 정답은 <b>'+x.cat+'</b>'} 암기: “${s[1]}” <br><button id="nx">다음 문제</button>`;$('#nx').onclick=quiz})}
+const C='①②③④';
+function past(){$('#v').className='';$('#v').innerHTML=`<p class="mut">관련 기출 ${Q.length}문항입니다. 해설은 직접 작성한 것으로 공식 해설이 아닙니다.</p>`+Q.map((q,i)=>`<div class="quiz" style="margin-bottom:8px"><b>[${q.x}-${q.n}]</b> ${esc(q.q)}<div class="opts one">${q.o.map((o,k)=>`<button data-i="${i}" data-k="${k+1}">${C[k]} ${esc(o)}</button>`).join('')}</div><p id="q${i}"></p></div>`).join('');
+ $('#v').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const q=Q[b.dataset.i];b.parentNode.querySelectorAll('button').forEach(y=>{if(q.a.includes(+y.dataset.k))y.classList.add('ok');y.disabled=true});if(!q.a.includes(+b.dataset.k))b.classList.add('no');$('#q'+b.dataset.i).textContent=q.why})}
+const T=[['한눈에 카드',()=>cards(false)],['가리고 맞히기',quiz],['기출 확인',past]];
+$('nav').innerHTML=T.map((t,i)=>`<button data-t="${i}">${t[0]}</button>`).join('');
+const go=i=>{document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));T[i][1]()};
+$('nav').onclick=e=>{const i=e.target.dataset.t;if(i!==undefined)go(+i)};go(0);
+</script></body></html>
