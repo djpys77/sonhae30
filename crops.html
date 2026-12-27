@@ -86,8 +86,11 @@ function quiz(){const pool=[];ITEMS.forEach(x=>{if(x===last)return;for(let i=0;i
   $('#v').querySelectorAll('.opts button').forEach(y=>{y.disabled=true;if(y.dataset.c===x.cat)y.classList.add('ok')});if(!ok)b.classList.add('no');
   const s=G.find(g=>g.t===x.g).sub.find(s=>s[0]===x.cat);$('#m').innerHTML=`${ok?'✔ 맞았습니다.':'✘ 정답은 <b>'+x.cat+'</b>'} 암기: “${s[1]}” <br><button id="nx">다음 문제</button>`;$('#nx').onclick=quiz})}
 const C='①②③④';
-function past(){$('#v').className='';$('#v').innerHTML=`<p class="mut">관련 기출 ${Q.length}문항입니다. 해설은 직접 작성한 것으로 공식 해설이 아닙니다.</p>`+Q.map((q,i)=>`<div class="quiz" style="margin-bottom:8px"><b>[${q.x}-${q.n}]</b> ${esc(q.q)}<div class="opts one">${q.o.map((o,k)=>`<button data-i="${i}" data-k="${k+1}">${C[k]} ${esc(o)}</button>`).join('')}</div><p id="q${i}"></p></div>`).join('');
- $('#v').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const q=Q[b.dataset.i];b.parentNode.querySelectorAll('button').forEach(y=>{if(q.a.includes(+y.dataset.k))y.classList.add('ok');y.disabled=true});if(!q.a.includes(+b.dataset.k))b.classList.add('no');$('#q'+b.dataset.i).textContent=q.why})}
+function past(){const sel={},mk={},fin={};
+ const view=()=>{$('#v').className='';$('#v').innerHTML=`<p class="mut">관련 기출 ${Q.length}문항. ○✕로 지문을 표시하고, 답을 고른 뒤 확정하세요. 해설은 직접 작성한 것입니다.</p>`+Q.map((q,i)=>{const d=fin[i],m=mk[i]||{};return `<div class="quiz" style="margin-bottom:8px"><b>[${q.x}-${q.n}]</b> ${esc(q.q)}<div class="opts one">${q.o.map((o,k)=>{const n=k+1;return `<div><button style="width:100%" class="${d?(q.a.includes(n)?'ok':sel[i]===n?'no':''):sel[i]===n?'on':''}" data-s="${i},${n}">${C[k]} ${esc(o)} ${sel[i]===n?'✔':''}</button><div style="display:flex;gap:6px;margin-top:4px"><button data-m="${i},${n},○" class="${m[n]==='○'?'on':''}">○</button><button data-m="${i},${n},✕" class="${m[n]==='✕'?'on':''}">✕</button></div></div>`}).join('')}</div>${d?`<p>${q.a.includes(sel[i])?'✔ 정답':'✘ 오답'} · ${esc(q.why)}</p>`:`<p><button data-f="${i}" ${sel[i]?'':'disabled'}>${sel[i]?C[sel[i]-1]+' 답 확정':'답을 먼저 선택하세요'}</button></p>`}</div>`}).join('');
+  $('#v').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const[i,n]=b.dataset.s.split(',');if(!fin[i]){sel[i]=+n;view()}});
+  $('#v').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[i,n,v]=b.dataset.m.split(',');const m=mk[i]=mk[i]||{};m[n]=m[n]===v?'':v;view()});
+  $('#v').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fin[b.dataset.f]=1;view()})};view()}
 const T=[['한눈에 카드',()=>cards(false)],['가리고 맞히기',quiz],['기출 확인',past]];
 $('nav').innerHTML=T.map((t,i)=>`<button data-t="${i}">${t[0]}</button>`).join('');
 const go=i=>{document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));T[i][1]()};
