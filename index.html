@@ -188,9 +188,9 @@ function showNote(ctx,pick){
  m.querySelector('[data-a=nx]').onclick=closeNote}
 function noteCtx(it,i){const x=it.x,q=it.k=='q'?[x.q,ans(x).map(n=>x.o[n-1]).join(' '),whyOf(it)].join(' '):[it.k=='self'?x.q:x.o[i],whyOf(it,i)].join(' ');
  return{s:it.s,q,topic:it.k=='self'?x.t:D.topics[x.t].n}}
-function draw(){
+function draw(keep){
  closeNote();
- hush();
+ if(keep!==true)hush();
  $('#dd').textContent=dday('2027-05-08')>=0?`2027년 1차 시험(5.8 토)까지 D-${dday('2027-05-08')}`:'';
  $('nav').innerHTML=TABS.map(([k,n])=>`<button class="${k==tab?'on':''}" data-t="${k}">${n}</button>`).join('');
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -462,10 +462,10 @@ function run(){
   const b=document.createElement('button');b.textContent='📖 요약노트에서 보기';b.className='nbtn';b.onclick=go;card.appendChild(b);
   card.querySelectorAll('.ex,.q').forEach(e=>{e.onclick=go;e.classList.add('link')})}
  const next=()=>{ses.i++;if(!ses.relearn&&st.nw.length>=LIMIT())ses.prompt=true;draw();scrollTo(0,0)};
- bind({mk:v=>{toggle(mk,v);draw()},s:v=>{ses.sel[i]=+v;draw()},o:v=>{ses.sel[i]=v;draw()},
+ bind({mk:v=>{toggle(mk,v);draw(true)},s:v=>{ses.sel[i]=+v;draw(true)},o:v=>{ses.sel[i]=v;draw(true)},
   cf:()=>{const v=ses.sel[i];if(!v||(ses.picks[i]??null)!==null)return;ses.picks[i]=v;
    if(it.k=='q'){const k=ans(x);if(k){const ok=k.includes(v);ses.g++;ses.c+=ok;snap();if(!ok)ses.snap[i].used=1;record(cur,ok)}}
-   else{const ok=(v=='O')==(it.k=='self'?x.a=='O':truth(x,it.i));ses.g++;ses.c+=ok;snap();if(!ok)ses.snap[i].used=1;record(cur,ok)}draw()},
+   else{const ok=(v=='O')==(it.k=='self'?x.a=='O':truth(x,it.i));ses.g++;ses.c+=ok;snap();if(!ok)ses.snap[i].used=1;record(cur,ok)}draw(true)},
   n:next,pv:()=>{ses.i--;draw();scrollTo(0,0)},k:()=>{ses.picks[i]='k';record(cur,true,false);next()},u:()=>{ses.picks[i]='u';record(cur,false,false);next()},
   rq:()=>say(qText(it)),ra:()=>say(aText(it)),hs:()=>{if(ses.listen){ses.listen=false;draw()}else hush()},
   rt:()=>{const R=[0.8,1,1.2,1.5];st.rate=R[(R.indexOf(st.rate)+1)%R.length];save();if(ses.listen)draw();else{hush();$('[data-a="rt"]').textContent=`속도 ${st.rate}배`}},
