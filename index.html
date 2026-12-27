@@ -18,7 +18,7 @@ nav button{flex:1;padding:8px 2px;font-size:.85rem;white-space:nowrap}button.on,
 .q{white-space:pre-line;margin:8px 0}.opt{display:block;width:100%;text-align:left;margin:7px 0;background:var(--card)}
 .opt.r{border:2px solid var(--ok)}.opt.w{border:2px solid var(--no)}.opt.pk{border:2px solid var(--acc);opacity:1}
 .orow{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:9px 0;background:var(--card)}.orow.r{border:2px solid var(--ok)}.orow.w{border:2px solid var(--no)}.orow.pk{border:2px solid var(--acc)}
-.orow .ot{white-space:pre-line}.obar{display:flex;gap:6px;margin-top:8px}.obar .mk{width:56px;font-size:1.15rem;font-weight:700}.obar .sl{flex:1}
+.orow .ot{white-space:pre-line;cursor:pointer}.orow .ot.from{color:var(--acc);font-weight:700}.obar{display:flex;gap:6px;margin-top:8px}.obar .mk{width:56px;font-size:1.15rem;font-weight:700}.obar .sl{flex:1}
 .mk.on{background:var(--acc);border-color:var(--acc);color:var(--card)}.sl.on{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:700}
 .steps{display:flex;gap:6px;margin:8px 0;font-size:.8rem}.steps span{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 2px;color:var(--mut)}.steps span.on{border-color:var(--acc);color:var(--acc);font-weight:700}
 .cfm{width:100%;margin-top:6px}
@@ -279,13 +279,14 @@ function dDay(){
 // 보기: ○✕ 임시 표시 → 답 선택 → 확정
 const OX_={O:'○',X:'✕'};
 const steps=(mk,sel)=>`<div class="steps"><span class="${Object.keys(mk).length?'on':''}">① 지문 ○✕ 표시 ${Object.keys(mk).length}/4</span><span class="${sel?'on':''}">② 답 선택 ${sel?C[sel-1]:''}</span><span>③ 확정</span></div>`;
-const pickRows=(x,mk,sel)=>x.o.map((o,j)=>{const n=j+1;return `<div class="orow ${sel===n?'pk':''}"><div class="ot">${C[j]} ${esc(o)}</div><div class="obar"><button class="mk ${mk[n]==='O'?'on':''}" data-a="mk" data-v="${n}O" aria-label="${n}번 맞다고 표시">○</button><button class="mk ${mk[n]==='X'?'on':''}" data-a="mk" data-v="${n}X" aria-label="${n}번 틀리다고 표시">✕</button><button class="sl ${sel===n?'on':''}" data-a="s" data-v="${n}">${sel===n?'✔ 선택함':'답으로 선택'}</button></div></div>`}).join('');
+const otxt=(o,j,fr)=>`<div class="ot ${fr===j+1?'from':''}" data-a="lf" data-v="${j+1}">${fr===j+1?'🔊 ':''}${C[j]} ${esc(o)}</div>`;
+const pickRows=(x,mk,sel,fr)=>x.o.map((o,j)=>{const n=j+1;return `<div class="orow ${sel===n?'pk':''}">${otxt(o,j,fr)}<div class="obar"><button class="mk ${mk[n]==='O'?'on':''}" data-a="mk" data-v="${n}O" aria-label="${n}번 맞다고 표시">○</button><button class="mk ${mk[n]==='X'?'on':''}" data-a="mk" data-v="${n}X" aria-label="${n}번 틀리다고 표시">✕</button><button class="sl ${sel===n?'on':''}" data-a="s" data-v="${n}">${sel===n?'✔ 선택함':'답으로 선택'}</button></div></div>`}).join('');
 const toggle=(mk,v)=>{const n=v[0],m=v[1];if(mk[n]===m)delete mk[n];else mk[n]=m};
 // 채점 뒤: 내가 표시한 ○✕와 실제를 비교 (옳은/틀린 것을 고르는 문제만)
-function doneRows(x,mk,p,k){const s=x.q,pol=!k||k.length!==1||/모두 고른|몇 개|아닌|없는/.test(s)?0:/옳지\s*(않|못)|틀린|잘못/.test(s)?-1:/옳은|맞는/.test(s)?1:0;
+function doneRows(x,mk,p,k,fr){const s=x.q,pol=!k||k.length!==1||/모두 고른|몇 개|아닌|없는/.test(s)?0:/옳지\s*(않|못)|틀린|잘못/.test(s)?-1:/옳은|맞는/.test(s)?1:0;
  return x.o.map((o,j)=>{const n=j+1,hit=k&&k.includes(n),real=pol?((pol<0)!==hit?'O':'X'):null,m=mk[n];
   const note=[p===n?'내 답':'',m?'내 표시 '+OX_[m]:'',real?'실제 '+OX_[real]+(m?(m===real?' · 판단 맞음':' · 판단 틀림'):''):''].filter(Boolean).join(' · ');
-  return `<div class="orow ${hit?'r':p===n?(k?'w':'pk'):''}"><div class="ot">${C[j]} ${esc(o)}</div>${note?`<div class="mut ${m&&real?(m===real?'ok':'no'):''}">${note}</div>`:''}</div>`}).join('')}
+  return `<div class="orow ${hit?'r':p===n?(k?'w':'pk'):''}">${otxt(o,j,fr)}${note?`<div class="mut ${m&&real?(m===real?'ok':'no'):''}">${note}</div>`:''}</div>`}).join('')}
 const EXQ=x=>D.q.filter(q=>q.x==x).sort((a,b)=>a.n-b.n);
 const left=()=>{const t=Math.max(0,Math.round((st.mock.end-Date.now())/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
 function mockStart(x,d){st.mock={x,d:d||0,i:0,picks:{},end:Date.now()+90*60000};save();mockResume()}
@@ -429,13 +430,13 @@ function run(){
   $('#v').innerHTML=`<div class="card"><b>${ses.name} · ${ses.stop?'멈춤':'끝'}</b><p>채점 ${ses.g}개 중 ${ses.c}개 정답${ses.g?` (${Math.round(ses.c/ses.g*100)}%)`:''}</p><div class="row">${ses.back?'<button class="pri" data-a="bk">하던 학습 이어서</button>':''}${ses.stop?'<button class="pri" data-a="r">이어서 풀기</button>':'<button data-a="pv">이전 문제</button>'}<button data-a="x">처음으로</button></div></div>`;
   bind({bk:()=>{ses=ses.back;draw();scrollTo(0,0)},r:()=>{ses.i=ses.stop-1;ses.stop=0;draw()},pv:()=>{ses.i--;draw()},x:()=>go(tab)});return}
  const cur=a[i],it=item(cur.id),x=it.x,p=ses.picks[i]??null,w=st.w[cur.id];
- const mk=(ses.mk=ses.mk||{})[i]||(ses.mk[i]={}),sel=(ses.sel=ses.sel||{})[i]||0;
+ const mk=(ses.mk=ses.mk||{})[i]||(ses.mk[i]={}),sel=(ses.sel=ses.sel||{})[i]||0,from=(ses.from=ses.from||{})[i]||0;
  const snap=()=>{ses.snap[i]={w:st.w[cur.id]&&{...st.w[cur.id]},g:st.g[cur.id]}};
  const head=(it.k=='self'?'<span class="tag s">(예상)</span>':`<span class="tag">${YR(x.x)} 기출${it.k=='st'?' 변형':''}</span>`)+`<span class="mut">${it.k=='self'?SN[it.s]+' · 직접 만든 문제':`제${x.x} ${x.n}번 · ${SN[it.s]}`} · ${i+1}/${a.length}${w?` · <span class="no">${w.n}번 틀린 문제</span>`:''}</span>`;
  const law=it.k!='self'&&it.s=='L'?'<p class="warn">법령은 출제 당시 기준입니다. 현행 조문과 다를 수 있습니다.</p>':'';
  let body='';
  if(it.k=='q'){const k=ans(x);
-  body=p===null?`${steps(mk,sel)}<div class="q">${esc(x.q)}</div>${pickRows(x,mk,sel)}<button class="pri big cfm" data-a="cf" ${sel?'':'disabled'}>${sel?C[sel-1]+' 답 확정':'답을 먼저 선택하세요'}</button>`:`<div class="q">${esc(x.q)}</div>${doneRows(x,mk,p,k)}`;
+  body=p===null?`${steps(mk,sel)}<div class="q">${esc(x.q)}</div>${pickRows(x,mk,sel,from)}<button class="pri big cfm" data-a="cf" ${sel?'':'disabled'}>${sel?C[sel-1]+' 답 확정':'답을 먼저 선택하세요'}</button>`:`<div class="q">${esc(x.q)}</div>${doneRows(x,mk,p,k,from)}`;
   if(p!==null){body+=k?`<p class="${k.includes(p)?'ok':'no'}"><b>${k.includes(p)?'정답':'오답'} — 답은 ${k.map(n=>C[n-1]).join(', ')}</b></p><p class="mut">${x.a?'근거: 공식 최종정답(A형)':'근거: 직접 입력한 정답'}</p>`:`<p class="warn">이 회차는 정답이 입력되지 않아 채점하지 않습니다.</p>`;
    if(x.m)body+=`<p class="warn">${esc(x.m)}</p>`;if(x.c)body+=`<p class="warn"><b>⚠ 현행 주의</b> ${esc(x.c)}</p>`;body+=explain(x)+law+`<p class="mut">${esc(D.topics[x.t].g)} › ${esc(D.topics[x.t].n)}</p>`;
    if(!k)body+=p==='k'||p==='u'?`<p class="mut">${p==='k'?'알고 풂':'오답에 담음'}으로 표시했습니다.</p>`:'<div class="row"><button data-a="k">알고 풂</button><button data-a="u">모름 (오답에 담기)</button></div>'}}
@@ -455,7 +456,7 @@ function run(){
   body=`<p class="no"><b>집중 문제 · ${misses(cur.id)}번 틀렸습니다.</b> 해설을 먼저 읽으세요.</p>`+(it.k=='q'?`<div class="q">${esc(x.q)}</div><p class="ok"><b>답: ${k.map(n=>C[n-1]+' '+esc(x.o[n-1])).join(' / ')}</b></p>${x.c?`<p class="warn"><b>⚠ 현행 주의</b> ${esc(x.c)}</p>`:''}${explain(x)}`:`<div class="q"><b>${it.k=='self'?PRE:''}${esc(it.k=='self'?x.q:x.o[it.i])}</b></div><p class="ok"><b>${t?'맞는 지문(O)':'틀린 지문(X)'}</b></p>${why?`<div class="ex">${esc(why)}</div>`:''}`)+law+'<div class="row"><button class="pri" data-a="rd">읽었으면 풀기</button></div>'}
  if(ses.listen){const q=it.k=='q',k=q?ans(x):null,t=q?null:it.k=='self'?x.a=='O':truth(x,it.i);
   body=(q?`<div class="q">${esc(x.q)}</div>${x.o.map((o,j)=>`<div class="opt ${k.includes(j+1)?'r':''}">${C[j]} ${esc(o)}</div>`).join('')}`:`<div class="q"><b>${it.k=='self'?PRE:''}${esc(it.k=='self'?x.q:x.o[it.i])}</b></div><p class="ok"><b>${t?'맞는 지문(O)':'틀린 지문(X)'}</b></p>`)+(whyOf(it,it.i)?`<div class="ex">${esc(whyOf(it,it.i))}</div>`:'')+(x.c?`<p class="warn"><b>⚠ 현행 주의</b> ${esc(x.c)}</p>`:'')+law}
- const tools=TTS?`<div class="row tools">${ses.listen?'<button class="pri" data-a="ls">⏸ 연속 듣기 끄기</button>':`<button data-a="rq">🔊 문제 듣기</button>${p!==null?'<button data-a="ra">🔊 답·해설</button>':''}<button data-a="ls">🎧 연속 듣기</button>`}<button data-a="hs">■ 정지</button><button data-a="rt">속도 ${st.rate}배</button></div><p class="no" id="tts"></p>`:'';
+ const tools=TTS?`<div class="row tools">${ses.listen?'<button class="pri" data-a="ls">⏸ 연속 듣기 끄기</button>':`<button data-a="rq">🔊 ${from&&it.k=='q'?C[from-1]+'부터':'문제'} 듣기</button>${p!==null?'<button data-a="ra">🔊 답·해설</button>':''}<button data-a="ls">🎧 연속 듣기</button>`}<button data-a="hs">■ 정지</button><button data-a="rt">속도 ${st.rate}배</button></div><p class="no" id="tts"></p>${it.k=='q'&&!ses.listen?'<p class="mut">지문 글을 누르면 그 지문부터 들을 수 있습니다. 다시 누르면 해제됩니다.</p>':''}`:'';
  $('#v').innerHTML=`<div class="card">${head}${tools}${body}</div>`;
  $('#bar').innerHTML=`<div class="bar"><div><button data-a="pv" ${i?'':'disabled'}>◀ 이전</button><button data-a="x">■ 멈춤</button><button class="pri" data-a="n">${p===null?'건너뛰기':i==a.length-1?'끝내기':'다음'} ▶</button></div></div>`;
  if(p!==null||ses.listen){const card=$('#v .card'),go=()=>{ses.listen=false;hush();showNote(noteCtx(it,it.i))};
@@ -467,7 +468,7 @@ function run(){
    if(it.k=='q'){const k=ans(x);if(k){const ok=k.includes(v);ses.g++;ses.c+=ok;snap();if(!ok)ses.snap[i].used=1;record(cur,ok)}}
    else{const ok=(v=='O')==(it.k=='self'?x.a=='O':truth(x,it.i));ses.g++;ses.c+=ok;snap();if(!ok)ses.snap[i].used=1;record(cur,ok)}draw(true)},
   n:next,pv:()=>{ses.i--;draw();scrollTo(0,0)},k:()=>{ses.picks[i]='k';record(cur,true,false);next()},u:()=>{ses.picks[i]='u';record(cur,false,false);next()},
-  rq:()=>say(qText(it)),ra:()=>say(aText(it)),hs:()=>{if(ses.listen){ses.listen=false;draw()}else hush()},
+  rq:()=>say(from&&it.k=='q'?qText(it).slice(from):qText(it)),lf:v=>{if(!TTS)return;ses.from[i]=from===+v?0:+v;draw(true)},ra:()=>say(aText(it)),hs:()=>{if(ses.listen){ses.listen=false;draw()}else hush()},
   rt:()=>{const R=[0.8,1,1.2,1.5];st.rate=R[(R.indexOf(st.rate)+1)%R.length];save();if(ses.listen)draw();else{hush();$('[data-a="rt"]').textContent=`속도 ${st.rate}배`}},
   ls:()=>{ses.listen=!ses.listen;draw()},rd:()=>{ses.read[cur.id]=1;draw()},gs:()=>guessed(cur),
   x:()=>{ses.listen=false;ses.stop=ses.i+1;ses.i=ses.a.length;draw()}})
