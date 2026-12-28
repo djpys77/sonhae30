@@ -22,6 +22,7 @@ nav button{flex:1;padding:8px 2px;font-size:.85rem;white-space:nowrap}button.on,
 .mk.on{background:var(--acc);border-color:var(--acc);color:var(--card)}.sl.on{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:700}
 .steps{display:flex;gap:6px;margin:8px 0;font-size:.8rem}.steps span{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 2px;color:var(--mut)}.steps span.on{border-color:var(--acc);color:var(--acc);font-weight:700}
 .cfm{width:100%;margin-top:6px}
+#today th.n,#today td.n{text-align:right}
 .tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:.78rem;border:1px solid var(--acc);color:var(--acc);margin-right:6px}
 .tag.s{border-color:var(--warn);color:var(--warn)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:3}
@@ -254,6 +255,17 @@ function calCard(){
 const monthTo=o=>{calM=o;const t=new Date();calSel=o?iso(new Date(t.getFullYear(),t.getMonth()+o,1)):'';draw()};
 const calBind=()=>bind({cg:v=>monthTo(+v),cm:v=>monthTo(calM+ +v),cd:v=>{calSel=v;draw();$('#cdet').scrollIntoView({block:'nearest',behavior:'smooth'})},
  dw:()=>start(wrap(shuffle((st.log[calSel||ymd()].w||[]))),'그날 틀린 문제')});
+// 오늘 처음 끝낸 계획 분량인지 (예전 기록은 날짜가 없어 '오늘 한 번만 푼 문제'로 판단)
+const doneOn=(d,id)=>{const v=st.did[d+':'+id];return v===ymd()||v===1&&st.last[id]===ymd()&&((st.r[id]||[0])[0]<=1)};
+function todayCard(t,back,mine,w){const cnt=d=>(D.days[d-1]||[]).filter(id=>item(id)&&doneOn(d,id)).length;
+ let db=0;for(let d=1;d<t;d++)db+=cnt(d);const dt=cnt(t),B=back.length+db,M=mine.filter(item).length+dt,T=B+M,done=db+dt,pct=T?Math.floor(done/T*100):100;
+ const L=st.log[ymd()]||{},n=L.n||0,rv=L.rv||0,etc=Math.max(0,n-done-rv);
+ return `<div class="card" id="today"><b>📌 오늘의 학습 현황</b>
+ <table><tr><td>밀린 분량</td><td class="n">${B}개</td></tr><tr><td>오늘 분량</td><td class="n">${M}개</td></tr><tr><th>오늘 해야 할 분량</th><th class="n">${T}개</th></tr>
+ <tr><td>오늘 학습한 분량</td><td class="n">${done}개${db?` <span class="mut">(밀린 ${db} + 오늘 ${dt})</span>`:''}</td></tr><tr><td>남은 분량</td><td class="n">${T-done}개</td></tr></table>
+ <p><b>오늘 학습 달성률 <span class="${pct>=100?'ok':''}" style="font-size:1.6rem">${pct}%</span></b> <span class="mut">${done} / ${T}</span></p><progress max="100" value="${pct}"></progress>
+ <p><b>🔁 오답 복습 (따로 계산)</b><br>오늘 복습 <b>${rv}</b>번${rv?` · 정답 ${L.rvc||0}번 (${Math.round((L.rvc||0)/rv*100)}%)`:''} · 남은 오답 재점검 <b>${w.length}</b>개</p>
+ <p class="mut">${etc?`앞당김·자유 풀이 ${etc}번 · `:''}오늘 채점한 풀이 모두 ${n}번. 달성률에는 오답 복습을 넣지 않습니다.</p></div>`}
 function dDay(){
  award();
  if(!st.start){$('#v').innerHTML=`<div class="card"><b>오늘부터 30일 계획을 시작합니다</b><p>1~15일: 1회독 (기출 900문항 + (예상) 지문 ${D.self.length}개)<br>16~25일: 기출 함정 지문과 빈출 반복<br>26~29일: 실전 4회 · 30일: 오답 정리</p><p class="mut">못 한 분량은 다음 날 분량에 자동으로 더해집니다.</p><div class="row"><button class="pri" data-a="go">1일차 시작</button></div></div>${calCard()}`;bind({go:()=>{st.start=ymd();save();draw()}});calBind();return}
@@ -261,10 +273,10 @@ function dDay(){
  const todo=[...back,...mine.map(id=>({id,d:t}))],w=due(),min=minutes(todo.map(x=>x.id))+minutes(w);
  const doneDays=D.days.filter((l,j)=>l.length&&!pending(j+1).length).length;
  const kind=t<=15?'1회독':t<=25?'2회독: 함정 지문·빈출':t<30?'실전 (90분에 75문항)':'총정리';
- $('#v').innerHTML=`<div class="card"><b>${t}일차 · ${kind}</b><div class="mut">끝낸 날 ${doneDays}/29</div><progress max="29" value="${doneDays}"></progress>
- ${back.length?`<p class="no"><b>밀린 분량 ${back.length}개</b>가 오늘에 더해졌습니다.</p>`:t>1?'<p class="ok">밀린 분량 없음</p>':''}
+ $('#v').innerHTML=`${todayCard(t,back,mine,w)}<div class="card"><b>${t}일차 · ${kind}</b><div class="mut">끝낸 날 ${doneDays}/29</div><progress max="29" value="${doneDays}"></progress>
+ ${back.length?`<p class="no"><b>남은 밀린 분량 ${back.length}개</b>가 오늘에 포함됩니다.</p>`:t>1?'<p class="ok">밀린 분량 없음</p>':''}
  <p class="mut">새 오답 ${st.nw.length}/${LIMIT()}개 · 차면 바로 재학습합니다.</p>${st.nw.length>=LIMIT()?'<div class="row"><button class="pri" data-a="rl">새 오답 재학습</button></div>':''}
- <p>① 오답 재점검 <b>${w.length}</b>개<br>② 학습 분량 <b>${todo.length}</b>개 (밀린 ${back.length} + 오늘 ${mine.length})<br>③ 예상 문제풀이 시간 약 <b>${min}</b>분</p>
+ <p>① 오답 재점검 <b>${w.length}</b>개<br>② 남은 학습 분량 <b>${todo.length}</b>개 (밀린 ${back.length} + 오늘 ${mine.length})<br>③ 예상 문제풀이 시간 약 <b>${min}</b>분</p>
  ${min>90?`<p class="warn">평소보다 많습니다. 오늘 ${Math.ceil(min/60*10)/10}시간 이상 확보하세요. 남으면 내일 다시 더해집니다.</p>`:''}
  <div class="row"><button class="pri" data-a="w" ${w.length?'':'disabled'}>① 오답 재점검</button><button class="pri" data-a="s" ${todo.length?'':'disabled'}>② 이어서 풀기</button></div>
  ${!todo.length&&t<30?'<div class="row"><button data-a="nx">다음 날 분량 앞당겨 하기</button></div>':''}</div>
@@ -295,8 +307,8 @@ function mockEnd(){const m=st.mock;if(!m)return;const l=EXQ(m.x),n=Object.keys(m
  if(!n){save();draw();return}
  const sc={S:0,L:0,G:0},bad=[];ses=null;
  for(const q of l){const p=m.picks[q.id],ok=!!p&&ans(q).includes(p);if(ok)sc[q.s]+=4;else bad.push({id:q.id,p});
-  if(p){record({id:q.id},ok);if(!ok&&!st.nw.includes(q.id))st.nw.push(q.id)}
-  if(m.d)st.did[m.d+':'+q.id]=1}
+  if(p){record({id:q.id,mock:1},ok);if(!ok&&!st.nw.includes(q.id))st.nw.push(q.id)}
+  if(m.d&&!st.did[m.d+':'+q.id])st.did[m.d+':'+q.id]=ymd()}
  const avg=(sc.S+sc.L+sc.G)/3,pass=avg>=60&&Math.min(sc.S,sc.L,sc.G)>=40;
  award();st.mocks.push({day:ymd(),x:m.x,...sc,pass,n});save();result={x:m.x,sc,avg,pass,bad,n};draw();scrollTo(0,0)}
 function dMock(){
@@ -414,7 +426,7 @@ function logQ(id,ok){const L=logOf(ymd()),it=item(id);L.n++;L.c+=ok?1:0;const m=
  if(it.k!='self'){const t=it.x.t;L.t[t]=(L.t[t]||0)+1;const c=L.tc||(L.tc={});c[t]=(c[t]||0)+(ok?1:0)}
  if(!ok){const w=L.w||(L.w=[]);if(!w.includes(id))w.push(id)}}
 function record(cur,ok,graded=true){
- const id=cur.id,w=st.w[id];if(graded){const r=st.r[id]||(st.r[id]=[0,0]);r[0]++;if(ok)r[1]++;tick();logQ(id,ok)}st.seen[id]=(st.seen[id]||0)+1;st.last[id]=ymd();if(cur.d)st.did[cur.d+':'+id]=1;
+ const id=cur.id,w=st.w[id];if(graded){if(!cur.mock&&!(cur.d&&!st.did[cur.d+':'+id])&&(w||id in st.g||hard(id))){const L=logOf(ymd());L.rv=(L.rv||0)+1;if(ok)L.rvc=(L.rvc||0)+1}const r=st.r[id]||(st.r[id]=[0,0]);r[0]++;if(ok)r[1]++;tick();logQ(id,ok)}st.seen[id]=(st.seen[id]||0)+1;st.last[id]=ymd();if(cur.d&&!st.did[cur.d+':'+id])st.did[cur.d+':'+id]=ymd();
  if(!ok)miss(id)
  else if(w&&w.last!=ymd()){w.ok++;w.last=ymd();if(w.ok>=2){delete st.w[id];st.g[id]=later(7)}}
  else if(!w&&typeof st.g[id]=='string'&&st.g[id]<=ymd())st.g[id]=1;
