@@ -99,7 +99,8 @@ const stmOK=q=>{const a=ans(q);return !!a&&a.length==1&&!q.z&&q.o.every(s=>s.end
 const truth=(q,i)=>/옳지\s*않|틀린/.test(q.q)?ans(q)[0]!=i+1:ans(q)[0]==i+1;
 const derived=()=>D.q.filter(stmOK).flatMap(q=>[0,1,2,3].map(i=>q.id+'#'+i));
 const item=id=>{if(SM[id])return{k:'self',x:SM[id],s:SM[id].s};const[a,i]=id.split('#'),q=QM[a];if(!q)return null;if(i===undefined)return{k:'q',x:q,s:q.s};return stmOK(q)?{k:'st',x:q,i:+i,s:q.s}:null};
-const pending=d=>D.days[d-1].filter(id=>!st.did[d+':'+id]);
+const pending=d=>D.days[d-1].filter(id=>!st.did[d+':'+id]&&!(st.drop&&st.drop[d+':'+id]));
+const dropped=d=>D.days[d-1].some(id=>st.drop&&st.drop[d+':'+id]&&!st.did[d+':'+id]);
 const LIMIT=()=>st.snooze?30:20,FOCUS=4;
 const misses=id=>{const r=st.r[id];return r?r[0]-r[1]:0};
 const hard=id=>{const r=st.r[id];return !!r&&r[0]>=2&&(r[0]-r[1])*2>=r[0]};
@@ -215,7 +216,7 @@ function award(){if(!st.start)return;const t=planNo(ymd());let g=0;
 const rate=(c,n)=>n?Math.round(c/n*100)+'%':'-';
 function dayTables(n,plan,L){
  const rows=['S','L','G'].map(k=>{const ids=plan?plan.filter(id=>item(id)&&item(id).s==k):[],left=plan?pending(n).filter(id=>item(id)&&item(id).s==k).length:0,m=L.s[k]||[0,0];
-  return `<tr><td>${SN[k]}</td><td class="n">${ids.length?ids.length-left+'/'+ids.length:'-'}</td><td class="n">${m[0]}</td><td class="n">${L.old?'-':m[1]}</td><td class="n">${L.old?'-':rate(m[1],m[0])}</td></tr>`}).join('');
+  return `<tr><td>${SN[k]}</td><td class="n">${ids.length?ids.filter(id=>st.did[n+':'+id]).length+'/'+ids.length:'-'}</td><td class="n">${m[0]}</td><td class="n">${L.old?'-':m[1]}</td><td class="n">${L.old?'-':rate(m[1],m[0])}</td></tr>`}).join('');
  let h=`<p><b>과목별 학습량</b></p><table><tr><th>과목</th><th>계획 완료</th><th>푼 수</th><th>정답</th><th>정답률</th></tr>${rows}</table>`;
  const tp=Object.entries(L.t).sort((a,b)=>b[1]-a[1]);
  if(tp.length)h+=`<p><b>공부한 내용 (소주제 ${tp.length}개)</b></p><table><tr><th>소주제</th><th>푼 수</th><th>정답률</th></tr>${tp.map(([t,c])=>`<tr><td>${SN[D.topics[t].s]} · ${esc(D.topics[t].n)}</td><td class="n">${c}</td><td class="n">${L.tc&&L.tc[t]!==undefined?rate(L.tc[t],c):'-'}</td></tr>`).join('')}</table>`;
@@ -227,7 +228,7 @@ function calDetail(d){
  const n=planNo(d),L=st.log[d],plan=n>=1&&n<=30?D.days[n-1]:null,w='일월화수목금토'[new Date(d+'T00:00').getDay()];
  let h=`<p><b class="${dayCls(d)}">${+d.slice(5,7)}월 ${+d.slice(8)}일 (${w})${HOL[d]?' '+HOL[d]:''}</b>${n>=1&&n<=30?` · ${n}일차 ${phase(n)}`:''}</p>`;
  if(L&&L.goal)h+=`<p class="medal g${L.goal}">${MEDAL[L.goal]} <b>${L.goal==2?'목표 완전 달성! 밀린 분량 없이 끝냈습니다.':'오늘 목표 달성! 그날 계획 분량을 끝냈습니다.'}</b></p>`;
- if(plan&&plan.length)h+=`<p>계획 분량 <b>${plan.length}</b>개 · 끝낸 것 <b>${plan.length-pending(n).length}</b>개</p>`;
+ if(plan&&plan.length)h+=`<p>계획 분량 <b>${plan.length}</b>개 · 끝낸 것 <b>${plan.filter(id=>st.did[n+':'+id]).length}</b>개${dropped(n)?' · 밀린 분량에서 지움':''}</p>`;
  else if(n==30)h+='<p>계획: 오답 정리 (새 분량 없음)</p>';
  if(L&&(L.n||L.card||L.listen)){
   h+=`<p>푼 문제 <b>${L.n}</b>개${L.old?'':` · 정답 ${L.c}개${L.n?` (${Math.round(L.c/L.n*100)}%)`:''}`}${L.card?` · 숫자 카드 ${L.card}장`:''}${L.listen?` · 듣기 ${L.listen}문제`:''}${L.sec>=60?` · 약 ${Math.round(L.sec/60)}분`:''}</p>`;
@@ -271,9 +272,10 @@ function dDay(){
  if(!st.start){$('#v').innerHTML=`<div class="card"><b>오늘부터 30일 계획을 시작합니다</b><p>1~15일: 1회독 (기출 900문항 + (예상) 지문 ${D.self.length}개)<br>16~25일: 기출 함정 지문과 빈출 반복<br>26~29일: 실전 4회 · 30일: 오답 정리</p><p class="mut">못 한 분량은 다음 날 분량에 자동으로 더해집니다.</p><div class="row"><button class="pri" data-a="go">1일차 시작</button></div></div>${calCard()}`;bind({go:()=>{st.start=ymd();save();draw()}});calBind();return}
  const t=today(),mine=pending(t),back=[];for(let d=1;d<t;d++)for(const id of pending(d))back.push({id,d});
  const todo=[...back,...mine.map(id=>({id,d:t}))],w=due(),min=minutes(todo.map(x=>x.id))+minutes(w);
- const doneDays=D.days.filter((l,j)=>l.length&&!pending(j+1).length).length;
+ const doneDays=D.days.filter((l,j)=>l.length&&!pending(j+1).length&&!dropped(j+1)).length;
+ const studied=Object.entries(st.log).filter(([d,L])=>d>=st.start&&L.n+L.card+L.listen>0).length,first=Object.keys(st.log).filter(d=>{const L=st.log[d];return L.n+L.card+L.listen>0}).sort()[0],undo=Object.values(st.drop||{}).includes(ymd());
  const kind=t<=15?'1회독':t<=25?'2회독: 함정 지문·빈출':t<30?'실전 (90분에 75문항)':'총정리';
- $('#v').innerHTML=`${todayCard(t,back,mine,w)}<div class="card"><b>${t}일차 · ${kind}</b><div class="mut">끝낸 날 ${doneDays}/29</div><progress max="29" value="${doneDays}"></progress>
+ $('#v').innerHTML=`${todayCard(t,back,mine,w)}<div class="card"><b>${t}일차 · ${kind}</b><div class="mut">끝낸 날 ${doneDays}/29 · 공부한 날 ${studied}일 (시작일 ${+st.start.slice(5,7)}월 ${+st.start.slice(8)}일)</div><progress max="29" value="${doneDays}"></progress>
  ${back.length?`<p class="no"><b>남은 밀린 분량 ${back.length}개</b>가 오늘에 포함됩니다.</p>`:t>1?'<p class="ok">밀린 분량 없음</p>':''}
  <p class="mut">새 오답 ${st.nw.length}/${LIMIT()}개 · 차면 바로 재학습합니다.</p>${st.nw.length>=LIMIT()?'<div class="row"><button class="pri" data-a="rl">새 오답 재학습</button></div>':''}
  <p>① 오답 재점검 <b>${w.length}</b>개<br>② 남은 학습 분량 <b>${todo.length}</b>개 (밀린 ${back.length} + 오늘 ${mine.length})<br>③ 예상 문제풀이 시간 약 <b>${min}</b>분</p>
@@ -282,12 +284,16 @@ function dDay(){
  ${!todo.length&&t<30?'<div class="row"><button data-a="nx">다음 날 분량 앞당겨 하기</button></div>':''}</div>
  ${st.mock?`<div class="card"><div class="row"><button class="pri" data-a="mr">진행 중인 모의고사 이어서 (남은 ${left()})</button></div></div>`:t>=26&&t<=29&&mine.length?`<div class="card"><b>오늘은 실전입니다</b><div class="row"><button class="pri" data-a="md">${9+t-26}회 90분 모의고사로 풀기</button></div></div>`:''}
  ${calCard()}
- <div class="card"><b>날짜별 남은 분량</b><div class="mut">${D.days.map((l,j)=>l.length?`${j+1}일 ${pending(j+1).length?pending(j+1).length+'개':'✅'}`:'').filter(Boolean).join(' · ')}</div></div>
+ <div class="card"><b>날짜별 남은 분량</b><div class="mut">${D.days.map((l,j)=>l.length?`${j+1}일 ${pending(j+1).length?pending(j+1).length+'개':dropped(j+1)?'정리':'✅'}`:'').filter(Boolean).join(' · ')}</div></div>
  <div class="card mut">문제를 풀기 전에 워드 누적요약에서 해당 소주제를 읽으면 효과가 큽니다. 계획을 지켜도 합격이 보장되지는 않으니, 26~29일 실전 점수로 부족한 과목을 확인하세요.</div>
- <div class="row"><button data-a="rs">시작일 오늘로 다시 잡기 (푼 기록은 유지)</button></div>`;
+ <div class="row"><button data-a="rs" ${back.length?'':'disabled'}>${back.length?`어제까지 밀린 ${back.length}개만 0으로 지우기`:'어제까지 밀린 분량 없음'}</button></div>
+ <p class="mut">일차·공부한 날·푼 기록·오늘 분량은 그대로 둡니다. 지운 문항은 기출 탭에서 풀 수 있습니다.</p>
+ ${undo?'<div class="row"><button data-a="un">오늘 지운 밀린 분량 되돌리기</button></div>':''}
+ ${first&&first<st.start?`<div class="row"><button data-a="fs">일차를 처음 공부한 날(${+first.slice(5,7)}월 ${+first.slice(8)}일)부터 다시 세기</button></div>`:''}`;
  calBind();bind({mr:()=>mockResume(),md:()=>mockStart((9+t-26)+'회',t),rl:()=>relearn(),w:()=>start(wrap(shuffle(w)),'오답 재점검'),s:()=>start(todo,t+'일차'),
  nx:()=>{for(let d=t+1;d<=29;d++)if(pending(d).length)return start(pending(d).map(id=>({id,d})),d+'일차 앞당기기')},
- rs:()=>{const b=$('[data-a="rs"]');if(b.dataset.arm){st.start=ymd();save();draw()}else{b.dataset.arm=1;b.textContent='한 번 더 누르면 시작일이 바뀝니다'}}})}
+ rs:()=>{const b=$('[data-a="rs"]');if(b.dataset.arm){st.drop=st.drop||{};for(const x of back)st.drop[x.d+':'+x.id]=ymd();save();draw();scrollTo(0,0)}else{b.dataset.arm=1;b.textContent='한 번 더 누르면 밀린 분량이 지워집니다'}},
+ un:()=>{for(const k in st.drop)if(st.drop[k]===ymd())delete st.drop[k];save();draw()},fs:()=>{st.start=first;save();draw();scrollTo(0,0)}})}
 // 보기: ○✕ 임시 표시 → 답 선택 → 확정
 const OX_={O:'○',X:'✕'};
 const steps=(mk,sel)=>`<div class="steps"><span class="${Object.keys(mk).length?'on':''}">① 지문 ○✕ 표시 ${Object.keys(mk).length}/4</span><span class="${sel?'on':''}">② 답 선택 ${sel?C[sel-1]:''}</span><span>③ 확정</span></div>`;
