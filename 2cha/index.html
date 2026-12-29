@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>손평 2차 훈련장</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="손평 2차"><meta name="theme-color" content="#2f6b3f">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:420px;margin:60px auto;padding:0 20px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #999}button{background:#2f6b3f;color:#fff}</style></head><body>
+<h2>손평 2차 공부방</h2>
+<form id="f"><input id="p" type="password" placeholder="암호" autocomplete="current-password" autocapitalize="none"><button>열기</button></form>
+<p id="m"></p><p><a href="../">← 1차 공부방</a></p>
+<script>
+(()=>{
+const m=document.getElementById('m'),K='sp2-pw';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+async function open_(pw){
+  m.textContent='여는 중…';
+  const r=await fetch('data.bin');if(!r.ok)throw new Error('net');
+  const b=new Uint8Array(await r.arrayBuffer());
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28)));
+  try{localStorage.setItem(K,pw)}catch(e){}
+  document.open();document.write(html);document.close();
+}
+const fail=e=>{m.textContent=e.message==='net'||e instanceof TypeError?'인터넷 연결을 확인해 주세요':'암호가 맞지 않아요'};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();open_(document.getElementById('p').value.trim().toLowerCase()).catch(fail)};
+let s;try{s=localStorage.getItem(K)}catch(e){}
+if(s)open_(s).catch(fail);
+})();
+</script></body></html>
